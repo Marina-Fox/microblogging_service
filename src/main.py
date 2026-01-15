@@ -1,12 +1,8 @@
 # корень проекта, запуск приложения
-import os
-from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-
-# BASE_DIR = Path(__file__).parent.parent
 
 app = FastAPI()
 
