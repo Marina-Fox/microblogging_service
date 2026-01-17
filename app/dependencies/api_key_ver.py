@@ -1,0 +1,26 @@
+from fastapi import Depends, HTTPException
+from fastapi.security import APIKeyHeader
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from werkzeug.security import check_password_hash
+
+from dependencies import get_db_session
+from ..models import User
+
+api_key_scheme = APIKeyHeader(name="api-key", auto_error=False)
+
+async def api_key_verify(
+        api_key: str = Depends(api_key_scheme),
+        session: AsyncSession = Depends(get_db_session)
+        ) -> User:
+    """Проверка api_key из заголовка"""
+    if not api_key:
+        raise HTTPException(status_code=401, detail="Отсутствует API Key")
+
+    users = await session.scalars(select(User)).all()
+
+    for user in users:
+        if check_password_hash(user.api_key_hash, api_key):
+            return user
+
+    raise HTTPException(status_code=401, detail="Неверный API Key")
