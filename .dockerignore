@@ -1,0 +1,10 @@
+Dockerfile
+docker-compose.yml
+.git
+*.md
+__pycache__
+*.pyc
+db
+pg_log
+alembic
+*.ini

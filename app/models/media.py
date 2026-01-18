@@ -1,7 +1,7 @@
 from sqlalchemy import Integer, String, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from models import Base, Tweet
+from ..models import Base, Tweet
 
 
 class Media(Base):

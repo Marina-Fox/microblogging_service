@@ -3,8 +3,8 @@ from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from typing import List, Any, Dict
 
-from models import Base, User, like_table, Media
-
+from ..models import Base, Media, User
+from .like import like_table
 
 class Tweet(Base):
     __tablename__ = "tweets"

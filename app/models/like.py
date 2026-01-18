@@ -1,6 +1,6 @@
 from sqlalchemy import Integer, ForeignKey, Table, Column
 
-from models import Base
+from ..models import Base
 
 like_table = Table(
     "likes",

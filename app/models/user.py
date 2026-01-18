@@ -3,7 +3,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from typing import Any, Dict, List
 from werkzeug.security import check_password_hash
 
-from models import Base, Tweet, like_table, follow_table
+from ..models import Base, Tweet
+from .follow import follow_table
+from .like import like_table
 
 
 class User(Base):
