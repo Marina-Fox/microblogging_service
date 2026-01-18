@@ -12,9 +12,9 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-database_url = os.getenv("DATABASE_URL_ALEMBIC")
+database_url = os.getenv("DATABASE_URL")
 if database_url is None:
-    raise ValueError("DATABASE_URL_ALEMBIC not found in .env file!")
+    raise ValueError("DATABASE_URL not found in .env file!")
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
