@@ -5,6 +5,8 @@ from werkzeug.security import generate_password_hash
 from app.models import User
 from app.db.database import async_session_maker
 
+
+
 async def completion_table() -> None:
     """Добавление пользователя для демонстрации работы"""
     async with async_session_maker() as session:
