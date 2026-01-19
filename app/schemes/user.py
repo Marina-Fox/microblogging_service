@@ -5,20 +5,18 @@ from pydantic import BaseModel
 from .error import APISuccess
 
 
-class UserFollow(BaseModel):
+class UserBase(BaseModel):
     """Схема подписчиков"""
 
     id: int
     name: str
 
 
-class UserResponse(BaseModel):
+class UserResponse(UserBase):
     """Схема отдачи пользователя"""
 
-    id: int
-    name: str
-    followers: List[UserFollow] = []
-    following: List[UserFollow] = []
+    followers: List[UserBase] = []
+    following: List[UserBase] = []
 
 
 class APIResponseUser(APISuccess):
