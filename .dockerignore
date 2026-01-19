@@ -8,3 +8,4 @@ db
 pg_log
 alembic
 *.ini
+tests
