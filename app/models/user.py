@@ -43,11 +43,3 @@ class User(Base):
     def verify_api_key(self, api_key_str: str) -> bool:
         """Проверка API Key"""
         return check_password_hash(self.api_key_hash, api_key_str)
-
-    def model_dump(self) -> Dict[str, Any]:
-        return {
-            "id": self.id,
-            "name": self.name,
-            "followers": [{"id": u.id, "name": u.name} for u in self.followers],
-            "following": [{"id": u.id, "name": u.name} for u in self.following],
-        }
