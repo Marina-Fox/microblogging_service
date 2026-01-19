@@ -1,9 +1,14 @@
-from fastapi import Request, APIRouter, Header, Depends
+from fastapi import APIRouter, Depends
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
-from ..schemes.tweet import TweetCreate, TweetResponse
+from ..db import get_session
+from ..dependencies import api_key_verify
+from ..schemes import APIResponseTweet, TweetResponseGet
+
+# from ..schemes.tweet import TweetCreate, TweetResponse
 from ..models.tweet import Tweet
-from ..dependencies import get_db_session, api_key_verify
 
 router = APIRouter(
     prefix="/tweets",
@@ -13,24 +18,34 @@ router = APIRouter(
 )
 
 
-# @router.get("")
-# async def get_all_tweets():
-#     """Получить ленту с твитами"""
-#     return {
-#         "message": "Hello, World"
-#     }
+@router.get("", response_model=APIResponseTweet)
+async def get_all_tweets(session: AsyncSession = Depends(get_session)):
+    """Получить ленту с твитами"""
+    result = await session.execute(
+        select(Tweet).options(
+            selectinload(Tweet.attachments),
+            selectinload(Tweet.author),
+            selectinload(Tweet.liking_users),
+        )
+    )
+    tweets = result.scalars().all()
+    tweet_scheme = [
+        TweetResponseGet.model_validate(tweet.model_dump()) for tweet in tweets
+    ]
+    return APIResponseTweet(tweets=tweet_scheme)
 
-@router.post("", response_model=TweetResponse)
-async def post_new_tweet(
-    tweet: TweetCreate,
-    session: AsyncSession = Depends(get_db_session)
-):
-    """Создать новый твит"""
-    new_tweet = Tweet(**tweet.model_dump())
-    session.add(new_tweet)
-    await session.commit()
-    await session.refresh(new_tweet)
-    return TweetResponse(result=True, tweet_id=new_tweet.id)
+
+# @router.post("", response_model=TweetResponse)
+# async def post_new_tweet(
+#     tweet: TweetCreate,
+#     session: AsyncSession = Depends(get_session)
+# ):
+#     """Создать новый твит"""
+#     new_tweet = Tweet(**tweet.model_dump())
+#     session.add(new_tweet)
+#     await session.commit()
+#     await session.refresh(new_tweet)
+#     return TweetResponse(result=True, tweet_id=new_tweet.id)
 
 # @router.delete("/{id_user}")
 # async def delete_tweet(id_user: int):
