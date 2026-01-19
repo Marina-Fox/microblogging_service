@@ -1,14 +1,14 @@
 import asyncio
+import os
 from logging.config import fileConfig
 
+from dotenv import load_dotenv
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from alembic import context
-import os
-from dotenv import load_dotenv
-
+from app.models import Base
 
 load_dotenv()
 
@@ -30,7 +30,6 @@ if config.config_file_name is not None:
 # for 'autogenerate' support
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
-from app.models import Base
 
 target_metadata = Base.metadata
 
