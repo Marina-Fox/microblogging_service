@@ -9,7 +9,7 @@ class Media(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     tweet_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("tweets.id"), nullable=False, index=True
+        Integer, ForeignKey("tweets.id"), nullable=True, index=True
     )
     file_name: Mapped[str] = mapped_column(String(50), nullable=False)
     file_path: Mapped[str] = mapped_column(String(300), nullable=False, index=True)
