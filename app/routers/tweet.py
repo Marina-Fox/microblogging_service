@@ -1,20 +1,27 @@
+from typing import Union
+
 from fastapi import APIRouter, Depends
-from sqlalchemy import select
+from sqlalchemy import insert, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.models.media import Media
+
 from ..db import get_session
 from ..dependencies import api_key_verify
-from ..schemes import APIResponseTweet, TweetResponseGet
-
-# from ..schemes.tweet import TweetCreate, TweetResponse
-from ..models.tweet import Tweet
+from ..models import Media, Tweet, User
+from ..schemes import (
+    APIError,
+    APIResponseTweet,
+    TweetCreate,
+    TweetResponseGet,
+    TweetResponsePost,
+)
 
 router = APIRouter(
     prefix="/tweets",
     tags=["tweets"],
     dependencies=[Depends(api_key_verify)],
-    # responses=pass
 )
 
 
@@ -35,17 +42,37 @@ async def get_all_tweets(session: AsyncSession = Depends(get_session)):
     return APIResponseTweet(tweets=tweet_scheme)
 
 
-# @router.post("", response_model=TweetResponse)
-# async def post_new_tweet(
-#     tweet: TweetCreate,
-#     session: AsyncSession = Depends(get_session)
-# ):
-#     """Создать новый твит"""
-#     new_tweet = Tweet(**tweet.model_dump())
-#     session.add(new_tweet)
-#     await session.commit()
-#     await session.refresh(new_tweet)
-#     return TweetResponse(result=True, tweet_id=new_tweet.id)
+@router.post("", response_model=Union[TweetResponsePost, APIError])
+async def post_new_tweet(
+    tweet: TweetCreate,
+    user: User = Depends(api_key_verify),
+    session: AsyncSession = Depends(get_session),
+):
+    """Создать новый твит"""
+    if not tweet:
+        return APIError(
+            error_type="NOT_FOUND", error_message="Нельзя добавить пустой tweet"
+        )
+
+    result = await session.execute(
+        insert(Tweet)
+        .values(content=tweet.tweet_data, author_id=user.id)
+        .returning(Tweet.id)
+    )
+
+    tweet_id = result.scalar_one()
+
+    if tweet.tweet_media_ids:
+        await session.execute(
+            update(Media)
+            .where(Media.id.in_(tweet.tweet_media_ids), Media.tweet_id.is_(None))
+            .values(tweet_id=tweet_id)
+        )
+
+    await session.commit()
+
+    return TweetResponsePost(tweet_id=tweet_id)
+
 
 # @router.delete("/{id_user}")
 # async def delete_tweet(id_user: int):
