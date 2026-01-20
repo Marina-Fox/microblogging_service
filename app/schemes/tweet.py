@@ -2,7 +2,7 @@ from typing import List, Optional
 
 from pydantic import BaseModel, Field
 
-from .error import APISuccess
+from .response import APISuccess
 from .user import UserBase
 
 
