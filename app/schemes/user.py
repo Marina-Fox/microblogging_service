@@ -2,7 +2,7 @@ from typing import List
 
 from pydantic import BaseModel
 
-from .error import APISuccess
+from .response import APISuccess
 
 
 class UserBase(BaseModel):

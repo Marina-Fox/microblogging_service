@@ -1,14 +1,14 @@
 from typing import Union
+
 from fastapi import APIRouter, Depends, Path
-from sqlalchemy import select, insert, delete
+from sqlalchemy import delete, insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ..db import get_session
 from ..dependencies import api_key_verify
 from ..models import User, follow_table
-from ..schemes import APIResponseUser, UserResponse, APIError, APISuccess
-
+from ..schemes import APIError, APIResponseUser, APISuccess, UserResponse
 
 router = APIRouter(
     prefix="/users", tags=["users"], dependencies=[Depends(api_key_verify)]
@@ -25,8 +25,8 @@ async def get_self_user(
         .options(selectinload(User.followers), selectinload(User.following))
         .where(User.id == user.id)
     )
-    user = result.scalar_one()
-    return APIResponseUser(user=UserResponse.model_validate(user.model_dump()))
+    get_user = result.scalar_one()
+    return APIResponseUser(user=UserResponse.model_validate(get_user.model_dump()))
 
 
 @router.get("/{id_user}", response_model=APIResponseUser)
@@ -45,7 +45,7 @@ async def get_user(id_user: int, session: AsyncSession = Depends(get_session)):
     return APIResponseUser(user=UserResponse.model_validate(user.model_dump()))
 
 
-@router.post("/{id_user}/follow", response_model=APISuccess)
+@router.post("/{id_user}/follow", response_model=Union[APISuccess, APIError])
 async def post_follow(
     id_user: int = Path(ge=1),
     user: User = Depends(api_key_verify),
