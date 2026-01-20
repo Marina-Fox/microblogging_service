@@ -1,5 +1,8 @@
+import shutil
+from pathlib import Path
 from typing import Any, AsyncGenerator
 
+import pytest
 import pytest_asyncio
 from faker import Faker
 from fastapi import Header
@@ -14,6 +17,19 @@ from app.models import Base, User
 
 T_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
 fake = Faker()
+
+
+@pytest_asyncio.fixture(scope="function")
+async def mock_upload_folder(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    """Перехватывает сохранение файлов в tmp_path и очищает после теста"""
+    test_upload_dir = tmp_path / "test_upl"
+    test_upload_dir.mkdir()
+
+    monkeypatch.setattr("app.core.config.settings.upload_folder", str(test_upload_dir))
+
+    yield test_upload_dir
+
+    shutil.rmtree(test_upload_dir, ignore_errors=True)
 
 
 @pytest_asyncio.fixture(scope="function")
@@ -43,7 +59,7 @@ async def test_session(engine_test):
 
 
 @pytest_asyncio.fixture(scope="function")
-async def client(test_session):
+async def client(test_session, mock_upload_folder):
     async with AsyncClient(transport=ASGITransport(app), base_url="http://test") as ac:
         yield ac
 
@@ -68,7 +84,7 @@ async def test_user(engine_test):
         mock_verify = create_api_key_mock(user)
         app.dependency_overrides[api_key_verify] = mock_verify
 
-        yield user.id
+        yield user
 
         app.dependency_overrides.clear()
         await session.rollback()
