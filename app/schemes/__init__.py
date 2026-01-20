@@ -1,6 +1,7 @@
-from .user import APIResponseUser, UserResponse
-from .error import APIError, APISuccess
+from .media import APIResponseMedia
+from .response import APIError, APISuccess
 from .tweet import APIResponseTweet, TweetResponseGet
+from .user import APIResponseUser, UserResponse
 
 __all__ = [
     "APIResponseUser",
@@ -8,4 +9,6 @@ __all__ = [
     "APIError",
     "APISuccess",
     "APIResponseTweet",
+    "TweetResponseGet",
+    "APIResponseMedia",
 ]
