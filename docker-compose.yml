@@ -29,6 +29,8 @@ services:
         condition: service_healthy
     networks:
       - net_app
+    volumes:
+      - ./upload:/project/upload
 
   nginx:
     image: nginx:alpine
