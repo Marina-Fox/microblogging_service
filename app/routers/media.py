@@ -27,7 +27,6 @@ def allowed_file(filename: str) -> bool:
 
 @router.post("", response_model=Union[APIResponseMedia, APIError])
 async def post_medias_tweet(
-    # tweet_id: int,
     file: UploadFile = File(...),
     user: User = Depends(api_key_verify),
     session: AsyncSession = Depends(get_session),
