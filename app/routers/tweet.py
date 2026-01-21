@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import Union
 
 from fastapi import APIRouter, Depends, Path
-from sqlalchemy import insert, select, update
+from sqlalchemy import desc, func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -11,7 +11,7 @@ from app.models.media import Media
 from ..core import settings
 from ..db import get_session
 from ..dependencies import api_key_verify
-from ..models import Media, Tweet, User
+from ..models import Media, Tweet, User, like_table, follow_table
 from ..schemes import (
     APIError,
     APIResponseTweet,
@@ -29,14 +29,35 @@ router = APIRouter(
 
 
 @router.get("", response_model=APIResponseTweet)
-async def get_all_tweets(session: AsyncSession = Depends(get_session)):
+async def get_all_tweets(
+    user: User = Depends(api_key_verify),
+    session: AsyncSession = Depends(get_session)
+):
     """Получить ленту с твитами"""
+    followee_res = await session.execute(
+        select(follow_table.c.followee_id).where(follow_table.c.follower_id==user.id)
+    )
+    followee = followee_res.scalars().all()
+
+    like_counts = select(
+        like_table.c.tweet_id,
+        func.count(like_table.c.tweet_id).label("likes_count")
+    ).group_by(like_table.c.tweet_id).subquery()
+
     result = await session.execute(
-        select(Tweet).options(
+        select(Tweet)
+        .outerjoin(like_counts, like_counts.c.tweet_id==Tweet.id)
+        .where(Tweet.author_id.in_(followee))
+        .options(
             selectinload(Tweet.attachments),
             selectinload(Tweet.author),
             selectinload(Tweet.liking_users),
         )
+        .order_by(
+            desc(like_counts.c.likes_count),
+            Tweet.id.desc()
+        )
+        .limit(50)
     )
     tweets = result.scalars().all()
     tweet_scheme = [
