@@ -1,4 +1,4 @@
-from sqlalchemy import Integer, ForeignKey, Table, Column
+from sqlalchemy import Column, ForeignKey, Integer, Table
 
 from ..models import Base
 
