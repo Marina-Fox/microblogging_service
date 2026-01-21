@@ -1,3 +1,4 @@
+from pathlib import Path as path_file
 from typing import Union
 
 from fastapi import APIRouter, Depends, Path
@@ -72,7 +73,7 @@ async def post_new_tweet(
     session: AsyncSession = Depends(get_session),
 ):
     """Создать новый твит"""
-    if not tweet:
+    if not tweet.tweet_data or not tweet.tweet_data.strip():
         return APIError(
             error_type="NOT_FOUND", error_message="Нельзя добавить пустой tweet"
         )
@@ -120,7 +121,7 @@ async def delete_tweet(
         select(Media.file_path).where(Media.tweet_id == id_tweet)
     )
     media_files = result.scalars().all()
-    upload_root = Path(settings.upload_folder).resolve()
+    upload_root = path_file(settings.upload_folder).resolve()
 
     for file_path in media_files:
         full_path = upload_root / file_path
