@@ -1,6 +1,6 @@
 from sqlalchemy import Column, ForeignKey, Integer, Table
 
-from ..models import Base
+from .base import Base
 
 follow_table = Table(
     "follows",

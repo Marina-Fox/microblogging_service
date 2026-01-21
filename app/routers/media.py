@@ -7,7 +7,7 @@ from sqlalchemy import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from werkzeug.utils import secure_filename
 
-from ..core.config import settings
+from ..core import settings
 from ..db import get_session
 from ..dependencies import api_key_verify
 from ..models import Media, User

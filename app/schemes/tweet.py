@@ -7,11 +7,7 @@ from .user import UserBase
 
 
 class TweetCreate(BaseModel):
-    """
-    Схема создания нового твита:
-    - tweet_data: str; текст твита (обязательный)
-    - tweet_media_ids: Array[int]; массив ID загруженных изображений (опционально)
-    """
+    """Схема создания нового твита"""
 
     tweet_data: str = Field(..., title="Текст твита")
     tweet_media_ids: Optional[List[int]] = Field(

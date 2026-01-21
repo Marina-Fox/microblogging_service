@@ -18,7 +18,8 @@ class Settings(BaseSettings):
     database_url: str = Field(default="", alias="DATABASE_URL")
     upload_folder: str = Field(default="upload/", alias="UPLOAD_FOLDER")
     allowed_extensions: List[str] = Field(
-        default_factory=lambda: ["txt", "pdf", "png", "jpg", "jpeg", "gif"]
+        default_factory=lambda: ["txt", "pdf", "png", "jpg", "jpeg", "gif"],
+        alias="ALLOWED_EXTENSIONS",
     )
 
 

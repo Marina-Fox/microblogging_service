@@ -6,7 +6,7 @@ from .response import APISuccess
 
 
 class UserBase(BaseModel):
-    """Схема подписчиков"""
+    """Базовая схема пользователя"""
 
     id: int
     name: str
