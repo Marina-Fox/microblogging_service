@@ -1,6 +1,7 @@
 Dockerfile
 docker-compose.yml
 .git
+.gitignore
 *.md
 __pycache__
 *.pyc
@@ -9,3 +10,5 @@ pg_log
 alembic
 *.ini
 tests
+upload
+.env.template
