@@ -14,8 +14,7 @@ from werkzeug.security import generate_password_hash
 from app.db import get_session
 from app.dependencies import api_key_verify
 from app.main import app
-from app.models import Base, User, Tweet, Media, like_table, follow_table
-
+from app.models import Base, Media, Tweet, User, follow_table, like_table
 
 T_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
 fake = Faker()
@@ -36,6 +35,7 @@ async def mock_upload_folder(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
 
 def create_api_key_mock(user: User):
     """Мок для ключей"""
+
     async def mock_api_key_verify(header: str = Header(None)) -> User:
         return user
 
@@ -89,7 +89,7 @@ async def db_test_data(engine_test):
         media_1 = Media(
             tweet_id=tweet_1.id,
             file_name="test_image.jpg",
-            file_path="media/test/test_image.jpg"
+            file_path="media/test/test_image.jpg",
         )
         session.add(media_1)
         await session.flush()
