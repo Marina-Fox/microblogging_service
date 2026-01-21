@@ -8,7 +8,6 @@ RUN pip install --no-cache-dir --upgrade pip "poetry==2.2.1" &&\
 COPY pyproject.toml poetry.lock ./
 RUN poetry install --without dev --no-root
 
-COPY app/ ./app/
 COPY . .
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "5000", "--workers", "2"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "5000"]

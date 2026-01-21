@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     postgres_user: str = Field(default="", alias="POSTGRES_USER")
     postgres_password: str = Field(default="", alias="POSTGRES_PASSWORD")
     postgres_db: str = Field(default="", alias="POSTGRES_DB")
-    database_url_alem: str = Field(default="", alias="DATABASE_URL_ALEM")
+    database_url_local: str = Field(default="", alias="DATABASE_URL_LOCAL")
     database_url: str = Field(default="", alias="DATABASE_URL")
     upload_folder: str = Field(default="upload/", alias="UPLOAD_FOLDER")
     allowed_extensions: List[str] = Field(

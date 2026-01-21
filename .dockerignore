@@ -1,4 +1,4 @@
-Dockerfile
+Dockerfile*
 docker-compose.yml
 .git
 .gitignore
@@ -6,9 +6,6 @@ docker-compose.yml
 __pycache__
 *.pyc
 db
-pg_log
-alembic
-*.ini
 tests
 upload
 .env.template

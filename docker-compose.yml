@@ -16,9 +16,7 @@ services:
       retries: 5
 
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    build: .
     stop_signal: SIGKILL
     ports:
       - 5000:5000
@@ -27,6 +25,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      alembic:
+        condition: service_completed_successfully
     networks:
       - net_app
     volumes:
@@ -40,27 +40,24 @@ services:
     - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
     - ./dist:/usr/share/nginx/html:ro
     depends_on:
-      - app
+      app:
+        condition: service_started
     networks:
       - net_app
 
 
-  # alembic:
-  #   build:
-  #     context: .
-  #     dockerfile: Dockerfile.alembic
-  #   env_file:
-  #   - .env
-  #   command: alembic upgrade head
-  #   volumes:
-  #   - .:/app
-  #   networks:
-  #   - net_app
-  #   depends_on:
-  #     postgres:
-  #       condition: service_healthy
-  #   profiles:
-  #   - migrations
+  alembic:
+    build: .
+    command: alembic upgrade head
+    env_file:
+      - .env
+    volumes:
+    - ./alembic/versions:/project/alembic/versions
+    networks:
+      - net_app
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 networks:
   net_app:
