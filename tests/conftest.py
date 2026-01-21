@@ -116,7 +116,7 @@ async def db_test_data(engine_test):
 
 
 @pytest_asyncio.fixture(scope="function")
-async def client(test_session, mock_upload_folder):
+async def client(test_session, mock_upload_folder, db_test_data):
     """"""
     async with AsyncClient(transport=ASGITransport(app), base_url="http://test") as ac:
         yield ac

@@ -1,7 +1,8 @@
+from pathlib import Path
 from typing import Union
 
 import aiofiles
-from fastapi import APIRouter, Depends, File, UploadFile, Path
+from fastapi import APIRouter, Depends, File, UploadFile
 from sqlalchemy import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from werkzeug.utils import secure_filename
