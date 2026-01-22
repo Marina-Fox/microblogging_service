@@ -40,6 +40,10 @@ services:
     - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
     - ./dist:/usr/share/nginx/html:ro
     depends_on:
+      postgres:
+        condition: service_healthy
+      alembic:
+        condition: service_completed_successfully
       app:
         condition: service_started
     networks:
