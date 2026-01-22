@@ -1,0 +1,10 @@
+from sqlalchemy import Column, ForeignKey, Integer, Table
+
+from .base import Base
+
+like_table = Table(
+    "likes",
+    Base.metadata,
+    Column("user_id", Integer, ForeignKey("users.id"), primary_key=True),
+    Column("tweet_id", Integer, ForeignKey("tweets.id"), primary_key=True),
+)
