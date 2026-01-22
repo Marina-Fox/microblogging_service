@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
 from .routers import follow, like, media, tweet, user
@@ -9,6 +10,7 @@ from .start_data import completion_table
 async def lifespan(app: FastAPI):
     await completion_table()
     yield
+
 
 app = FastAPI(lifespan=lifespan)
 
