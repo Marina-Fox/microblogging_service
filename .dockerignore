@@ -9,3 +9,5 @@ db
 tests
 upload
 .env.template
+dist
+nginx
